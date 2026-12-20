@@ -43,13 +43,13 @@ fflate (MIT) Copyright (c) 2020 Arjun Barrett
 <use href="#torii" transform="translate(770,662) scale(.67)"/><use href="#torii" transform="translate(107,682) scale(1.61)"/><use href="#torii" transform="translate(1517,698) scale(2)"/>
 <path fill="#15162e" d="M0 612L331 595 531 649 757 642 1002 611 1200 620 1600 521V900H0Z"/>
 <g fill="#fdcf9c" id="dots"></g></svg>
-<div class="logo"><small>メガネバトル</small><h1>MEGANE<br><span>BATTLE</span></h1><small>v2.9.0　対戦・モンスター討伐 体験版</small></div>
+<div class="logo"><small>メガネバトル</small><h1>MEGANE<br><span>BATTLE</span></h1><small>v2.10.0　対戦・モンスター討伐 体験版</small></div>
 <form id="gate"><h3>PRIVATE ARENA</h3><h2>合言葉を入力</h2><input type="password" aria-label="合言葉" id="pass" autocomplete="off" spellcheck="false" autocapitalize="characters" placeholder="パスワード" required><label><input type="checkbox" id="remember">この端末に記憶する</label><button id="unlock">入場する　→</button><output id="error" role="status"></output></form>
 <aside style="position:absolute;bottom:2vh;right:4vw;font-size:12px;display:flex;align-items:center;gap:12px;color:#ecd7c8"><span id="report" role="status"></span><button type="button" style="background:#11142a9e;border:1px solid #fffdc544;border-radius:3px;font-size:12px;padding:6px 10px" id="test">通信テスト</button></aside></section>
 <script>
 const $g=x=>document.getElementById(x);
 for(let i=0;i<145;i++){let x=Math.random()*1600,y=Math.random()*860;$g('dots').insertAdjacentHTML('beforeend','<ellipse cx="'+x+'" cy="'+y+'" rx="'+(1+Math.random()*5)+'" ry="1.45" transform="rotate(-32 '+x+' '+y+')" opacity="'+Math.random()+'"/>')}
-const prefix='MBdMVChdV/+Er1xJbhh11YVA==',bytes=s=>Uint8Array.from(atob(s),v=>v.charCodeAt(0))
+const prefix='MBF934My5d75ZY/lvjY2vPeA==',bytes=s=>Uint8Array.from(atob(s),v=>v.charCodeAt(0))
 async function stored(op,value){return new Promise((resolve,reject)=>{
  let h=indexedDB.open('mb-keys',1);h.onupgradeneeded=()=>h.result.createObjectStore('gate');h.onerror=()=>reject(h.error);
  h.onsuccess=()=>{let db=h.result,t=db.transaction('gate','readwrite'),o=t.objectStore('gate');let req=op==='put'?o.put(value,prefix):op==='delete'?o.delete(prefix):o.get(prefix);t.oncomplete=()=>{db.close();resolve(req.result)};t.onabort=()=>reject(t.error)}
@@ -59,7 +59,7 @@ let busy=false
 let packed
 async function loadPackage(btn){
  if(!packed){
-  const names=["trial-0666dba37bd4-0.bin","trial-0666dba37bd4-1.bin"]
+  const names=["trial-250c4bb2494a-0.bin","trial-250c4bb2494a-1.bin","trial-250c4bb2494a-2.bin","trial-250c4bb2494a-3.bin","trial-250c4bb2494a-4.bin","trial-250c4bb2494a-5.bin","trial-250c4bb2494a-6.bin","trial-250c4bb2494a-7.bin","trial-250c4bb2494a-8.bin","trial-250c4bb2494a-9.bin","trial-250c4bb2494a-10.bin","trial-250c4bb2494a-11.bin","trial-250c4bb2494a-12.bin","trial-250c4bb2494a-13.bin","trial-250c4bb2494a-14.bin","trial-250c4bb2494a-15.bin","trial-250c4bb2494a-16.bin","trial-250c4bb2494a-17.bin"]
   let count=0
   packed=Promise.all(names.map(async path=>{
    let last
@@ -88,14 +88,14 @@ async function enter(key){
   if(!key){
    const word=$g('pass').value.normalize('NFKC').toUpperCase().replace(/[\s-]/g,'')
    const src=await crypto.subtle.importKey('raw',new TextEncoder().encode(word),'PBKDF2',false,['deriveKey','deriveBits'])
-   let gateKey=await crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:bytes('dMVChdV/+Er1xJbhh11YVA=='),iterations:600000},src,{name:'AES-GCM',length:256},false,['decrypt'])
+   let gateKey=await crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:bytes('F934My5d75ZY/lvjY2vPeA=='),iterations:600000},src,{name:'AES-GCM',length:256},false,['decrypt'])
    const raw=new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:new TextEncoder().encode('megane-battle/relay-auth/v2'),iterations:600000},src,512))
    const signer=bytes=>crypto.subtle.importKey('raw',bytes,{name:'HMAC',hash:'SHA-256'},false,['sign'])
    const auth=await signer(new TextEncoder().encode(Array.from(raw.slice(0,32),b=>b.toString(16).padStart(2,'0')).join('')))
    const traffic=await signer(raw.slice(32));raw.fill(0)
    key={gateKey,auth,traffic}
   }
-  let decrypted=await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes('WxV4P6kqBIylhzAJ')},key.gateKey,await loadPackage(btn))
+  let decrypted=await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes('jJcZy4cNOFZ3K/Gb')},key.gateKey,await loadPackage(btn))
   accepted=true;btn.textContent='対戦場を準備中…';$g('pass').value=''
   if(!auto&&keep)try{await stored('put',key)}catch{}
   let buf=await new Response(new Blob([decrypted]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()
